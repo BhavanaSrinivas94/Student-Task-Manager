@@ -54,15 +54,13 @@ public class JwtService {
     // Validate token
     public boolean isTokenValid(String token, User user) {
 
-        String email = extractEmail(token);
+    Claims claims = Jwts.parser()
+            .verifyWith(getSigningKey())
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
 
-        return email.equals(user.getEmail())
-                && !Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getExpiration()
-                .before(new Date());
-    }
+    return claims.getSubject().equals(user.getEmail())
+            && claims.getExpiration().after(new Date());
+}
 }

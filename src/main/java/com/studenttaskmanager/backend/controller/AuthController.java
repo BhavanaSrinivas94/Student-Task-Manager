@@ -3,11 +3,11 @@ package com.studenttaskmanager.backend.controller;
 
 import com.studenttaskmanager.backend.model.User;
 import com.studenttaskmanager.backend.repository.UserRepository;
+import com.studenttaskmanager.backend.service.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -16,12 +16,16 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public AuthController(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/register")
@@ -32,7 +36,6 @@ public class AuthController {
         }
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-
         userRepository.save(user);
 
         return Map.of("message", "Registration successful");
@@ -41,20 +44,23 @@ public class AuthController {
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody User loginUser) {
 
-        Optional<User> userOptional =
-                userRepository.findByEmail(loginUser.getEmail());
+        User user = userRepository.findByEmail(loginUser.getEmail())
+                .orElse(null);
 
-        if (userOptional.isEmpty()) {
+        if (user == null ||
+                !passwordEncoder.matches(
+                        loginUser.getPassword(),
+                        user.getPassword())) {
+
             return Map.of("message", "Invalid email or password");
         }
 
-        User user = userOptional.get();
+        String token = jwtService.generateToken(user);
 
-        if (!passwordEncoder.matches(
-                loginUser.getPassword(), user.getPassword())) {
-            return Map.of("message", "Invalid email or password");
-        }
-
-        return Map.of("message", "Login successful");
+        return Map.of(
+                "message", "Login successful",
+                "email", user.getEmail(),
+                "token", token
+        );
     }
 }
