@@ -1,5 +1,7 @@
 package com.studenttaskmanager.backend.model;
-
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,6 +25,11 @@ public class Task {
     private boolean completed;
 
     private String projectId;
+
+    @JsonIgnore
+@ManyToOne
+@JoinColumn(name = "user_id")
+private User user;
 
     public Task() {
     }
@@ -76,5 +83,13 @@ public class Task {
 
 public void setProjectId(String projectId) {
     this.projectId = projectId;
+}
+
+public User getUser() {
+    return user;
+}
+
+public void setUser(User user) {
+    this.user = user;
 }
 }
