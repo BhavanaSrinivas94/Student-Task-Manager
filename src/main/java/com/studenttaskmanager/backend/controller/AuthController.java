@@ -1,4 +1,3 @@
-
 package com.studenttaskmanager.backend.controller;
 
 import com.studenttaskmanager.backend.model.User;
@@ -28,8 +27,15 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
+    // REGISTER
     @PostMapping("/register")
     public Map<String, String> register(@RequestBody User user) {
+
+        if (user.getEmail() == null || user.getEmail().isBlank()
+                || user.getPassword() == null || user.getPassword().isBlank()) {
+
+            return Map.of("message", "Email and password are required");
+        }
 
         if (userRepository.existsByEmail(user.getEmail())) {
             return Map.of("message", "Email already registered");
@@ -38,11 +44,21 @@ public class AuthController {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
+        System.out.println("Registering email: " + user.getEmail());
+        System.out.println("Password received: " + (user.getPassword() != null));
+
         return Map.of("message", "Registration successful");
     }
 
+    // LOGIN
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody User loginUser) {
+
+        if (loginUser.getEmail() == null || loginUser.getEmail().isBlank()
+                || loginUser.getPassword() == null || loginUser.getPassword().isBlank()) {
+
+            return Map.of("message", "Email and password are required");
+        }
 
         User user = userRepository.findByEmail(loginUser.getEmail())
                 .orElse(null);
