@@ -12,8 +12,17 @@ import Sidebar from "./Components/Sidebar";
 import Dashboard from "./Components/Dashboard";
 import MyTasks from "./Components/MyTasks";
 import Projects from "./Components/Projects";
+import Login from "./Components/Login";
 
 function App() {
+
+  // =========================
+  // AUTHENTICATION
+  // =========================
+
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    !!sessionStorage.getItem("jwtToken")
+  );
 
   // =========================
   // TASKS FROM BACKEND
@@ -43,12 +52,16 @@ function App() {
   const [activePage, setActivePage] =
     useState("dashboard");
 
-
   // =========================
-  // LOAD TASKS FROM SPRING BOOT
+  // LOAD TASKS AFTER LOGIN
   // =========================
 
   useEffect(function () {
+
+    if (!isAuthenticated) {
+      setTasks([]);
+      return;
+    }
 
     getTasks()
       .then(function (data) {
@@ -67,8 +80,18 @@ function App() {
 
       });
 
-  }, []);
+  }, [isAuthenticated]);
 
+  // =========================
+  // LOGIN SUCCESS
+  // =========================
+
+  function handleLoginSuccess() {
+
+    setIsAuthenticated(true);
+    setActivePage("dashboard");
+
+  }
 
   // =========================
   // SAVE PROJECTS LOCALLY
@@ -83,7 +106,6 @@ function App() {
 
   }, [projects]);
 
-
   // =========================
   // ADD TASK
   // =========================
@@ -92,8 +114,6 @@ function App() {
 
     try {
 
-      // FIX: remove the id created by the form (Date.now()).
-      // The Spring Boot backend generates the real id itself.
       const { id, ...taskWithoutId } = task;
 
       const savedTask =
@@ -121,7 +141,6 @@ function App() {
 
   }
 
-
   // =========================
   // COMPLETE / UNDO TASK
   // =========================
@@ -135,9 +154,7 @@ function App() {
     });
 
     if (!task) {
-
       return;
-
     }
 
     const updatedTask = {
@@ -161,9 +178,7 @@ function App() {
         return currentTasks.map(function (task) {
 
           if (task.id === id) {
-
             return savedTask;
-
           }
 
           return task;
@@ -184,7 +199,6 @@ function App() {
     }
 
   }
-
 
   // =========================
   // DELETE TASK
@@ -219,6 +233,19 @@ function App() {
 
   }
 
+  // =========================
+  // SHOW LOGIN IF NOT AUTHENTICATED
+  // =========================
+
+  if (!isAuthenticated) {
+
+    return (
+      <Login
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+
+  }
 
   // =========================
   // UI
@@ -234,7 +261,6 @@ function App() {
         onNavigate={setActivePage}
       />
 
-
       {activePage === "dashboard" && (
 
         <Dashboard
@@ -244,7 +270,6 @@ function App() {
         />
 
       )}
-
 
       {activePage === "tasks" && (
 
@@ -257,7 +282,6 @@ function App() {
 
       )}
 
-
       {activePage === "projects" && (
 
         <Projects
@@ -268,7 +292,6 @@ function App() {
         />
 
       )}
-
 
       {activePage === "settings" && (
 
